@@ -1,6 +1,6 @@
 {
   "name": "web-app-error-check",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "MIT",
   "description": "웹 프로그램의 오류를 끝까지 찾는 점검 스킬: 말없는 무반응, 되돌리기, 저장·열기, 결과 검산 등"
 }

@@ -1,9 +1,16 @@
 ---
 name: error-check
-description: 웹 프로그램(HTML·JavaScript 화면)의 오류를 끝까지 찾아 고칠 때 씁니다. "오류 있는지 점검해줘", "모든 버튼 눌러 봐", "정밀 검사", "버그 찾아줘", "왜 눌러도 안 돼?" 같은 요청이나 배포 전 확인에 사용합니다. 단추·끌어 놓기 무반응, 되돌리기, 저장·열기, 다시 계산, 결과 검산, 경계값을 차례로 확인합니다.
+description: 웹 프로그램(HTML·JavaScript 화면)의 오류를 끝까지 찾아 고칠 때 씁니다. "오류 있는지 점검해줘", "모든 버튼 눌러 봐", "정밀 검사", "버그 찾아줘", "왜 눌러도 안 돼?" 같은 요청이나 배포 전 확인에 사용합니다. 단추·끌어 놓기 무반응, 되돌리기, 저장·열기, 다시 계산, 결과 검산, 경계값을 차례로 확인합니다. Finds and fixes bugs in web apps (HTML/JavaScript UIs). Use for requests like "check this app for errors", "press every button", "find bugs", "why does nothing happen when I click?", or before a release.
 ---
 
-# 웹 프로그램 오류 점검
+# 웹 프로그램 오류 점검 · Web App Error Check
+
+사용자가 쓰는 언어로 답합니다. 아래 한국어와 영어는 같은 내용이므로 한쪽만 읽으면 됩니다.
+Reply in the user's language. The Korean and English parts below say the same thing, so read only one.
+
+---
+
+# 한국어
 
 자동 시험이 모두 통과해도 사용자는 오류를 찾아냅니다. 시험은 만든 사람이 떠올린 것만 보기 때문입니다. 이 스킬은 **떠올리지 못한 오류**를 찾는 차례입니다.
 
@@ -62,3 +69,66 @@ Playwright 가 필요합니다. 없으면 `npm i playwright && npx playwright in
 - 돌린 점검, 누른 수, 찾은 수, 고친 수를 적습니다.
 - 오류마다 증상 · 원인 · 고친 뒤 확인을 한 줄씩 씁니다.
 - 돌리지 못한 것과 확인하지 못한 것을 따로 적습니다. "오류가 하나도 없다"고 쓰지 않습니다. 점검한 범위에서 찾지 못했다고 씁니다.
+
+---
+
+# English
+
+Users find bugs even when every automated test passes, because tests only cover what their author thought of. This skill is an order of work for finding **the bugs nobody thought of**.
+
+## Decide first
+
+1. List the screens and features, including menus, steps, dialogs, collapsed sections and drag-and-drop.
+2. Prepare data in three states: empty, sample data, and data of the size users really have. On an empty screen most buttons are never reached.
+3. If real data contains personal information, keep it outside the repository and leave names out of commits and reports.
+
+## Order
+
+Work from the top. [references/checks.en.md](references/checks.en.md) explains what to look for in each item, with real cases. Read it before you start.
+
+1. **No response**: pressing, dropping or editing does nothing. Run `scripts/silent.mjs` on every screen.
+2. **Page errors**: console errors, raw error text in messages, messages hidden behind a dialog.
+3. **Undo**: after each single change, undo must match the state before it, and redo the state after it.
+4. **Recalculate and re-import**: values edited by hand must not disappear silently.
+5. **Save, then open**: open in a new window and compare every value. A template that is downloaded and put back unchanged must change nothing.
+6. **Cancel and failure**: [Cancel] in a confirmation, a damaged file, a task that fails halfway. Either everything happens or nothing does.
+7. **Recount results**: read only the result file and count separately, without the app's own code.
+8. **Edge values**: 0, blank, maximum, duplicate names, full-width digits, emoji, dates around the new year, very large files.
+9. **Overlap**: double clicks, other buttons during a calculation, switching between two sets of data.
+10. **Appearance**: narrow width, dark mode, keyboard only, closing dialogs (×, Esc, outside click).
+
+## The no-response script
+
+```bash
+node scripts/silent.mjs page.html --secs 120 --lang en
+```
+
+- `--setup setup.js`: browser code that fills in data. It runs once before the check.
+- `--frame "#app iframe"`: use when the screen is inside an iframe.
+- `--undo "[data-act=undo]"`: the undo button to press after a value changes.
+- `--skip "Print|Reset"`: a regular expression for buttons not to press.
+- `--accept`: press [OK] in confirmations. The default is [Cancel].
+- `--lang en`: print the results in English. The default is Korean.
+
+It needs Playwright. If missing: `npm i playwright && npx playwright install chromium`.
+
+The output is a list of places to look at. Reproduce each one yourself and decide whether it is a bug. Sometimes no change is correct, such as pressing the tab that is already open.
+
+## After finding a bug
+
+1. **Reproduce** it. Confirm that it happens the same way in the app before the fix.
+2. Find the **cause** in the code. Do not only cover the visible symptom.
+3. Look for **the same pattern**. A bug in one place often exists on other screens too.
+4. After the fix, **follow the same path again**.
+5. **Keep a test.** Confirm that the test fails on the code before the fix. If it does not, it protects nothing.
+6. Keep the checking scripts in the repository.
+
+## When a user reports a bug
+
+Do not stop at the fix. Write down **why the current checks missed it**, build a check for that kind of bug, and run it on every screen. The no-response check in this skill came about that way.
+
+## Reporting
+
+- State which checks ran, how many things were tried, how many bugs were found and how many were fixed.
+- For each bug, write one line with the symptom, the cause and how the fix was confirmed.
+- List separately what was not run and what was not confirmed. Do not write "there are no bugs". Say that none were found within the range checked.

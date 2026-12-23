@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* 말없는 무반응 찾기: 웹 화면의 단추·칸·고르기·끌어 놓기를 종류마다 하나씩 해 보고, 아무 변화가 없는 것을 적습니다.
-   쓰는 법: node silent.mjs <파일.html | 주소> [--secs 60] [--setup 준비.js] [--frame "선택자"] [--undo "선택자"] [--skip "정규식"] [--accept] [--verbose] */
+   쓰는 법: node silent.mjs <파일.html | 주소> [--secs 60] [--setup 준비.js] [--frame "선택자"] [--undo "선택자"] [--skip "정규식"] [--accept] [--verbose] [--lang ko|en]
+   Finds silent no-ops: tries every kind of button, field and drag-and-drop once and lists those that change nothing. Add --lang en for English output. */
 import { createRequire } from 'module';
 import { existsSync, readFileSync } from 'fs';
 import { resolve, join } from 'path';
@@ -15,8 +16,14 @@ for (let i = 0; i < av.length; i++) {
   else if (a.startsWith('--')) opt[a.slice(2)] = av[++i];
   else target = a;
 }
+const t = (ko, en) => (opt.lang === 'en' ? en : ko);
 if (!target) {
-  console.log('쓰는 법: node silent.mjs <파일.html | 주소> [--secs 60] [--setup 준비.js] [--frame "선택자"] [--undo "선택자"] [--skip "정규식"] [--accept]');
+  console.log(
+    t(
+      '쓰는 법: node silent.mjs <파일.html | 주소> [--secs 60] [--setup 준비.js] [--frame "선택자"] [--undo "선택자"] [--skip "정규식"] [--accept] [--lang en]',
+      'Usage: node silent.mjs <file.html | url> [--secs 60] [--setup setup.js] [--frame "selector"] [--undo "selector"] [--skip "regex"] [--accept] [--lang en]'
+    )
+  );
   process.exit(2);
 }
 // playwright 는 점검하는 프로젝트의 것을 먼저 씀
@@ -29,7 +36,7 @@ for (const base of [join(process.cwd(), 'x.js'), import.meta.url])
     /* 다음 곳 */
   }
 if (!chromium) {
-  console.log('Playwright 가 없습니다: npm i playwright && npx playwright install chromium');
+  console.log(t('Playwright 가 없습니다: ', 'Playwright not found: ') + 'npm i playwright && npx playwright install chromium');
   process.exit(2);
 }
 const url = existsSync(target) ? pathToFileURL(resolve(target)).href : target,
@@ -94,7 +101,7 @@ const bad = [],
 let done = 0;
 // 가만히 두어도 바뀌는 화면(시계·움직임)이면 '변화 없음'을 가릴 수 없음
 if (await F.evaluate(async () => { const a = __chk.sig(); await new Promise((r) => setTimeout(r, 700)); return a !== __chk.sig(); }))
-  console.log('알림: 가만히 두어도 화면이 바뀝니다. 움직임을 끄고 돌려야 정확합니다.');
+  console.log(t('알림: 가만히 두어도 화면이 바뀝니다. 움직임을 끄고 돌려야 정확합니다.', 'Note: the page changes on its own. Turn animations off for accurate results.'));
 
 async function act(k) {
   const e0 = ev,
@@ -144,11 +151,11 @@ async function act(k) {
   if (!r) return;
   done++;
   if (opt.verbose) console.log('·', k, '|', r.name || r.err);
-  if (r.err) return void (/destroyed|navigat/i.test(r.err) ? 0 : bad.push(['실행 오류', k, r.err]));
-  if (errs.length > er0) bad.push(['화면 오류', r.name || k, errs.slice(er0).join(' / ').slice(0, 200)]);
-  if (r.veil) bad.push(['알림이 창 뒤에 가려짐', r.name || k]);
-  if (ev === e0 && r.same && !r.on) bad.push(['눌러도 변화 없음', r.name || k, k]);
-  if (ev === e0 && r.back) bad.push(['고친 값이 말없이 되돌아감', r.name || k, `${r.was} → ${r.want}`]);
+  if (r.err) return void (/destroyed|navigat/i.test(r.err) ? 0 : bad.push([t('실행 오류', 'run error'), k, r.err]));
+  if (errs.length > er0) bad.push([t('화면 오류', 'page error'), r.name || k, errs.slice(er0).join(' / ').slice(0, 200)]);
+  if (r.veil) bad.push([t('알림이 창 뒤에 가려짐', 'message hidden behind a dialog'), r.name || k]);
+  if (ev === e0 && r.same && !r.on) bad.push([t('눌러도 변화 없음', 'nothing changes when pressed'), r.name || k, k]);
+  if (ev === e0 && r.back) bad.push([t('고친 값이 말없이 되돌아감', 'edited value silently reverts'), r.name || k, `${r.was} → ${r.want}`]);
 }
 const CLOSE = /닫기|취소|×|✕|close|cancel|undo|되돌리기|로그아웃|logout/i;
 for (let idle = 0; Date.now() < end && idle < 2; ) {
@@ -164,7 +171,7 @@ for (let idle = 0; Date.now() < end && idle < 2; ) {
   seen.add(k);
   await act(k);
 }
-console.log(`단추·칸: ${seen.size}종류, ${done}번`);
+console.log(t(`단추·칸: ${seen.size}종류, ${done}번`, `Buttons and fields: ${seen.size} kinds, ${done} tries`));
 
 // 끌어 놓기: 끌 것을 모두 한 번씩, 종류마다 처음 4개는 놓을 곳 종류를 모두
 const d = await F.evaluate(async (ms) => {
@@ -220,13 +227,13 @@ const d = await F.evaluate(async (ms) => {
   }
   return out;
 }, opt.secs * 1000).catch((e) => ({ src: 0, n: 0, bad: [], err: e.message.split('\n')[0] }));
-if (d.err) bad.push(['끌어 놓기 점검 멈춤', d.err]);
-console.log(`끌어 놓기: 끌 것 ${d.src}개, ${d.n}번`);
+if (d.err) bad.push([t('끌어 놓기 점검 멈춤', 'drag-and-drop check stopped'), d.err]);
+console.log(t(`끌어 놓기: 끌 것 ${d.src}개, ${d.n}번`, `Drag and drop: ${d.src} items, ${d.n} tries`));
 const by = {};
 for (const [k, n] of d.bad) (by[k] = by[k] || []).push(n);
-for (const k in by) bad.push(['놓아도 반응 없음', k, `${by[k].length}번`, by[k].slice(0, 6).join(' / ')]);
+for (const k in by) bad.push([t('놓아도 반응 없음', 'nothing happens when dropped'), k, t(`${by[k].length}번`, `${by[k].length} times`), by[k].slice(0, 6).join(' / ')]);
 for (const x of bad) console.log('  !! ' + x.join(' | '));
-if (errs.length) console.log('화면 오류:', [...new Set(errs)].slice(0, 5).join(' / '));
-console.log(`볼 곳 ${bad.length}곳`);
+if (errs.length) console.log(t('화면 오류:', 'Page errors:'), [...new Set(errs)].slice(0, 5).join(' / '));
+console.log(t(`볼 곳 ${bad.length}곳`, `Places to look at: ${bad.length}`));
 await b.close();
 process.exit(bad.length ? 1 : 0);

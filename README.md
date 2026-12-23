@@ -89,12 +89,12 @@ Ask Claude something like this:
 You can also run the script on its own. It needs Node.js and Playwright.
 
 ```bash
-node skills/error-check/scripts/silent.mjs page.html --secs 120
+node skills/error-check/scripts/silent.mjs page.html --secs 120 --lang en
 ```
 
 Try it first on `test/sample.html`, which contains bugs on purpose. It should report 4 places to look at.
 
-The skill's instructions and the script's output are written in Korean.
+The skill's instructions are in both Korean and English. The script prints Korean by default. Add `--lang en` for English.
 
 ## Cautions
 
