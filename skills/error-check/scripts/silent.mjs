@@ -158,10 +158,40 @@ async function act(k) {
   if (ev === e0 && r.back) bad.push([t('고친 값이 말없이 되돌아감', 'edited value silently reverts'), r.name || k, `${r.was} → ${r.want}`]);
 }
 const CLOSE = /닫기|취소|×|✕|close|cancel|undo|되돌리기|로그아웃|logout/i;
+const opened = new Set();
+async function reveal() {
+  while (Date.now() < end) {
+    const got = await F.evaluate(
+      ({ done, skip }) => {
+        const S = window.__chk,
+          id = (e) => S.key(e) + '~' + Object.values(e.dataset).join('|') + '~' + (e.textContent || '').trim().slice(0, 30),
+          e = S.list().find(
+            (e) =>
+              e.matches('[role=tab],[data-tab],[data-view],[aria-selected],[aria-current],[aria-pressed],[aria-expanded],summary,.tab,.tabs button,nav button') &&
+              !done.includes(id(e)) &&
+              !(skip && new RegExp(skip).test(S.key(e)))
+          );
+        if (!e) return null;
+        const k = id(e);
+        e.click();
+        return k;
+      },
+      { done: [...opened], skip: opt.skip || '' }
+    ).catch(() => null);
+    if (!got) return false;
+    opened.add(got);
+    await p.waitForTimeout(200);
+    const ks = await F.evaluate(() => __chk.list().map(__chk.key)).catch(() => []);
+    if (ks.some((k) => !seen.has(k) && !(skip && skip.test(k)) && !CLOSE.test(k))) return true;
+  }
+  return false;
+}
 for (let idle = 0; Date.now() < end && idle < 2; ) {
   const ks = [...new Set(await F.evaluate(() => __chk.list().map(__chk.key)).catch(() => []))].filter((k) => !seen.has(k) && !(skip && skip.test(k))),
     k = ks.find((x) => !CLOSE.test(x)) || ks[0];
   if (!k) {
+    // 탭 단추를 먼저 모두 누르면 마지막 탭의 단추만 보게 되므로, 탭·접힌 칸을 하나씩 다시 열어 안 누른 것이 있는지 봄
+    if (await reveal()) continue;
     idle++;
     await F.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close())).catch(() => {});
     await p.keyboard.press('Escape');

@@ -39,7 +39,7 @@ Claude 에게 이렇게 말합니다.
 node skills/error-check/scripts/silent.mjs 화면.html --secs 120
 ```
 
-일부러 오류를 넣은 `test/sample.html`로 먼저 해 볼 수 있습니다. 볼 곳 4곳이 나오면 정상입니다.
+일부러 오류를 넣은 `test/sample.html`로 먼저 해 볼 수 있습니다. 볼 곳 5곳이 나오면 정상입니다.
 
 ## 주의
 
@@ -92,7 +92,7 @@ You can also run the script on its own. It needs Node.js and Playwright.
 node skills/error-check/scripts/silent.mjs page.html --secs 120 --lang en
 ```
 
-Try it first on `test/sample.html`, which contains bugs on purpose. It should report 4 places to look at.
+Try it first on `test/sample.html`, which contains bugs on purpose. It should report 5 places to look at.
 
 The skill's instructions are in both Korean and English. The script prints Korean by default. Add `--lang en` for English.
 
