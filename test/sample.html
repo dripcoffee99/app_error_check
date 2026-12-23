@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>점검 도구 확인용</title>
+<!-- 일부러 넣은 오류: ① 죽은 단추 ② 되돌아가는 칸 ③ 목록에만 있고 안 들어가는 과목 ④ 창 뒤에 가려지는 알림 -->
+<button id="ok">세기</button><b id="n">0</b> <button id="dead">죽은 단추</button> <input id="back" type="number" value="3" aria-label="되돌아가는 칸">
+<button id="open">창 열기</button><dialog id="d"><button id="say">창 안 알림</button><button id="x">닫기</button></dialog><div id="msg" role="status"></div>
+<div id="pal"><span draggable="true" data-s="국어">국어</span> <span draggable="true" data-s="통계">통계</span></div><div id="box" data-drop="1" style="border:1px solid;min-height:40px">놓는 곳</div>
+<script>
+const $ = (i) => document.getElementById(i), KNOWN = ['국어'];
+$('ok').onclick = () => ($('n').textContent = +$('n').textContent + 1);
+$('dead').onclick = () => {};
+$('back').onchange = (e) => (e.target.value = 3);
+$('open').onclick = () => $('d').showModal(); $('x').onclick = () => $('d').close();
+$('say').onclick = () => ($('msg').textContent = '저장했습니다');
+let drag = null;
+document.addEventListener('dragstart', (e) => (drag = e.target.dataset.s));
+$('box').addEventListener('dragover', (e) => e.preventDefault());
+$('box').addEventListener('drop', () => { if (KNOWN.includes(drag)) $('box').append(' ' + drag); });
+</script>

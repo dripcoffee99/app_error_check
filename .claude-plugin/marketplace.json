@@ -1,0 +1,7 @@
+{
+  "name": "web-app-error-check",
+  "owner": { "name": "web-app-error-check" },
+  "plugins": [
+    { "name": "web-app-error-check", "source": "./", "description": "웹 프로그램의 오류를 끝까지 찾는 점검 스킬" }
+  ]
+}
