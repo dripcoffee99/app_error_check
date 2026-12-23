@@ -42,3 +42,9 @@ node skills/error-check/scripts/silent.mjs 화면.html --secs 120
 - 실제로 단추를 누릅니다. 운영 중인 서비스 주소에는 쓰지 말고 시험용 화면에 씁니다.
 - 나온 줄은 오류가 아니라 '볼 곳'입니다. 하나씩 직접 확인합니다.
 - 점검에 쓴 자료에 개인정보가 있으면 저장소에 올리지 않습니다.
+
+## 사용 허가 / License
+
+MIT 허가입니다. 저작권 표시와 허가 글을 남기면 누구나 자유롭게 쓰고, 고치고, 나눌 수 있습니다. [영어 원문](LICENSE) · [한국어 번역](LICENSE.ko.md)
+
+Released under the [MIT License](LICENSE). A [Korean translation](LICENSE.ko.md) is provided for reference.
