@@ -57,7 +57,7 @@ Copyright (c) 2026 장익제 (JANG IKJE)
 
 # English
 
-A Claude Code skill for finding errors in web apps thoroughly. It collects checking methods and real bugs met while building software for schools.
+A Claude Code skill for finding errors in web apps thoroughly. It collects checking methods and real bugs met while building software.
 
 ## What it does
 
