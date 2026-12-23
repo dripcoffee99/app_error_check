@@ -1,4 +1,8 @@
-# 웹 프로그램 오류 점검 스킬
+# 웹 프로그램 오류 점검 스킬 · Web App Error Check Skill
+
+[한국어](#한국어) | [English](#english)
+
+# 한국어
 
 웹 프로그램의 오류를 끝까지 찾는 Claude Code 스킬입니다. 프로그램을 만들면서 실제로 겪은 오류와 점검 방법을 정리했습니다.
 
@@ -43,8 +47,63 @@ node skills/error-check/scripts/silent.mjs 화면.html --secs 120
 - 나온 줄은 오류가 아니라 '볼 곳'입니다. 하나씩 직접 확인합니다.
 - 점검에 쓴 자료에 개인정보가 있으면 저장소에 올리지 않습니다.
 
-## 사용 허가 / License
+## 사용 허가
 
 MIT 허가입니다. 저작권 표시와 허가 글을 남기면 누구나 자유롭게 쓰고, 고치고, 나눌 수 있습니다. [영어 원문](LICENSE) · [한국어 번역](LICENSE.ko.md)
 
-Released under the [MIT License](LICENSE). A [Korean translation](LICENSE.ko.md) is provided for reference.
+Copyright (c) 2026 장익제 (JANG IKJE)
+
+---
+
+# English
+
+A Claude Code skill for finding errors in web apps thoroughly. It collects checking methods and real bugs met while building software for schools.
+
+## What it does
+
+- Tries every kind of button, field and drag-and-drop, and finds the places where **nothing happens**.
+- Checks undo, recalculation, save and reopen, cancel, overlapping clicks and edge values, in order.
+- Recounts result files independently of the app.
+- Guides you through reproducing each bug, fixing it and keeping a test for it.
+
+## Install
+
+Enter these two lines in Claude Code, one after the other.
+
+```
+/plugin marketplace add dripcoffee99/app_error_check
+```
+
+```
+/plugin install web-app-error-check@web-app-error-check
+```
+
+To use it without the plugin, copy the `skills/error-check` folder into your project's `.claude/skills/`.
+
+## Use
+
+Ask Claude something like this:
+
+> Check this app for errors by pressing every button.
+
+You can also run the script on its own. It needs Node.js and Playwright.
+
+```bash
+node skills/error-check/scripts/silent.mjs page.html --secs 120
+```
+
+Try it first on `test/sample.html`, which contains bugs on purpose. It should report 4 places to look at.
+
+The skill's instructions and the script's output are written in Korean.
+
+## Cautions
+
+- It really presses the buttons. Use it on a test page, not on a live service.
+- The lines it prints are places to look at, not confirmed bugs. Check each one yourself.
+- If your test data contains personal information, do not commit it to a repository.
+
+## License
+
+MIT License. Anyone may use, modify and share it, as long as the copyright and permission notices are kept. [English original](LICENSE) · [Korean translation](LICENSE.ko.md)
+
+Copyright (c) 2026 JANG IKJE
